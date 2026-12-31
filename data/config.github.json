@@ -179,6 +179,7 @@
         "(免费额度 OR 赠送Token OR 亿Token OR Muse额度 OR 免费羊毛 OR 免费Token)"
       ],
       "profile": "ai-deals",
+      "profile_fetch_limit": 200,
       "users": [
         "OpenAI",
         "AnthropicAI",

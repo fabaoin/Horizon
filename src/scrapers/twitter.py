@@ -90,7 +90,7 @@ class TwitterScraper(BaseScraper):
                     "source_mode": "profiles",
                     "profile_urls": users,
                     "search_sort": "Latest",
-                    "max_items": max_items,
+                    "max_items": max(100, self.config.profile_fetch_limit),
                 },
                 since,
             ))

@@ -459,6 +459,7 @@ class TwitterConfig(BaseModel):
     users: List[str] = Field(default_factory=list)
     keywords: List[str] = Field(default_factory=list)
     fetch_limit: int = 10
+    profile_fetch_limit: int = 100  # max tweets per profiles run (all users combined)
     category: Optional[str] = None
     profile: ProfileRoute = None
     fetch_reply_text: bool = False

@@ -1,11 +1,12 @@
-name: Horizon Every 2 Hours
+name: Horizon 5 Runs a Day
 
 on:
   schedule:
-    # Every 2 hours at :17 (UTC even hours = Asia/Shanghai even hours).
-    # Minute offset avoids GitHub top-of-hour schedule congestion/drops.
+    # Five runs a day Asia/Shanghai: 05:17, 09:17, 13:17, 17:17, 21:17.
+    # GitHub cron is UTC, hence 21/01/05/09/13 UTC. Minute :17 avoids
+    # top-of-hour schedule congestion/drops.
     # Includes X via rotating Apify tokens (comma-separated in APIFY_TOKEN).
-    - cron: '17 */2 * * *'
+    - cron: '17 1,5,9,13,21 * * *'
   workflow_dispatch:      # Allow manual trigger
 
 jobs:
@@ -38,7 +39,11 @@ jobs:
         env:
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-        run: uv run horizon --hours 2
+        run: |
+          # 05:17 Shanghai run (21 UTC) covers the 8h overnight gap; others 4h.
+          if [ "$(date -u +%H)" = "21" ]; then HOURS=8; else HOURS=4; fi
+          echo "Collecting last $HOURS hours"
+          uv run horizon --hours "$HOURS"
 
       - name: Set current date as environment variable
         run: echo "DATE=$(date +'%Y-%m-%d')" >> $GITHUB_ENV
