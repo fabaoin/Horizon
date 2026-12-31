@@ -2,9 +2,10 @@ name: Horizon Every 2 Hours
 
 on:
   schedule:
-    # Every 2 hours (UTC even hours = Asia/Shanghai even hours).
+    # Every 2 hours at :17 (UTC even hours = Asia/Shanghai even hours).
+    # Minute offset avoids GitHub top-of-hour schedule congestion/drops.
     # Includes X via rotating Apify tokens (comma-separated in APIFY_TOKEN).
-    - cron: '0 */2 * * *'
+    - cron: '17 */2 * * *'
   workflow_dispatch:      # Allow manual trigger
 
 jobs:
