@@ -1,6 +1,6 @@
 # AI deals & freebies profile
 
-Use this profile for actionable offers related to AI products and services: free subscriptions, free credits, free trials, promotional partnerships that grant free or discounted access (for example a SaaS company bundling months of an AI assistant), student or developer programs, giveaways, price drops, and limited-time campaigns.
+Use this profile for actionable offers related to AI products and services: free subscriptions, free credits, free trials, promotional partnerships that grant free or discounted access (for example a SaaS company bundling months of an AI assistant), student or developer programs, giveaways, price drops, and limited-time campaigns. This explicitly includes quota top-ups and token giveaways claimed by joining a Telegram or Discord channel, following an account, or similar low-cost actions (for example extra Muse quota for joining a channel, or a giveaway of hundreds of millions of AI tokens), as long as the offer states concrete terms.
 
 Typical items announce that something normally paid is temporarily free or cheaper, explain who is eligible, or report that an offer has opened, changed, or is about to expire.
 

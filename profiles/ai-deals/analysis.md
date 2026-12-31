@@ -1,6 +1,6 @@
 # Evaluation goal
 
-Evaluate AI-related offers for a reader who wants to catch freebies before they expire: free subscriptions, free credits, free trials, partnership bundles that grant free access to paid AI products, student/developer programs, and limited-time promotions.
+Evaluate AI-related offers for a reader who wants to catch freebies before they expire: free subscriptions, free credits, free trials, partnership bundles that grant free access to paid AI products, student/developer programs, and limited-time promotions. Quota top-ups and large token giveaways claimed by joining a Telegram/Discord channel or following an account (for example extra Muse quota, or hundreds of millions of free AI tokens) are in scope: score them on value and concrete terms, flag the claim action and any unverifiable parts as caveats, and do not dismiss them as spam solely because claiming requires joining a channel. Cryptocurrency token airdrops are out of scope.
 
 # Scoring rubric
 

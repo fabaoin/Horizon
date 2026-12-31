@@ -28,7 +28,7 @@
     "category_groups": {},
     "default_group": "other",
     "default_group_limit": null,
-    "max_items": 20,
+    "max_items": 35,
     "profile_order": [
       "ai-deals",
       "tech-news"
@@ -168,8 +168,8 @@
       "fetch_limit": 10,
       "fetch_reply_text": false,
       "keywords": [
-        "free AI credits",
-        "免费 AI 羊毛"
+        "(\"free AI credits\" OR \"free tokens\" OR \"token giveaway\" OR \"free Muse\" OR \"Muse credits\")",
+        "(免费额度 OR 赠送Token OR 亿Token OR Muse额度 OR 免费羊毛 OR 免费Token)"
       ],
       "profile": "ai-deals",
       "users": [
@@ -178,7 +178,25 @@
         "GoogleAI",
         "GeminiApp",
         "xai",
-        "PerplexityAI"
+        "PerplexityAI",
+        "lamGrok",
+        "StanXheX",
+        "MXS1518662",
+        "imleijing",
+        "iJimmyChan",
+        "ChronoakF",
+        "fanfankp",
+        "DealRadarCN",
+        "kelelidannan",
+        "bunnysusu17",
+        "vago2027",
+        "matinzha",
+        "huaisu192717",
+        "guyu_inst",
+        "gty198",
+        "XiaonanYu278868",
+        "RongZhou798456",
+        "LeninUGReal"
       ]
     }
   },
