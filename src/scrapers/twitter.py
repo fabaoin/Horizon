@@ -137,7 +137,7 @@ class TwitterScraper(BaseScraper):
             break
         else:
             raise RuntimeError(
-                f"All {len(tokens)} Apify token(s) failed to start a run"
+                f"Failed to start Apify run: all {len(tokens)} token(s) failed"
             ) from last_error
         items = []
         for raw in raw_items:
