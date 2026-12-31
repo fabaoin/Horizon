@@ -1,0 +1,17 @@
+# Evaluation goal
+
+Evaluate AI-related offers for a reader who wants to catch freebies before they expire: free subscriptions, free credits, free trials, partnership bundles that grant free access to paid AI products, student/developer programs, and limited-time promotions.
+
+# Scoring rubric
+
+- **9-10: Act now.** A valuable paid AI product or credit bundle is free or heavily discounted, eligibility is broad, and the offer is time-limited or likely to run out. Partnership offers that unlock a normally paid plan belong here.
+- **7-8: Worth claiming.** A real, claimable offer with clear terms: free credits, an extended trial, a student/developer program, or a solid discount on a useful AI tool.
+- **5-6: Maybe.** A modest discount, a niche tool, restrictive eligibility, or an offer whose terms are not yet fully confirmed.
+- **3-4: Low priority.** Routine marketing, evergreen free tiers everyone already knows, or offers requiring a paid commitment that outweighs the benefit.
+- **0-2: Noise.** Spam, referral bait, unverifiable claims, expired offers presented as current, or anything unrelated to AI offers.
+
+# Evaluation guidance
+
+Reward concrete terms: what is free, for how long, who is eligible, the deadline, and how to claim. Penalize vague hype, missing deadlines, and offers that require buying something expensive first. Time sensitivity raises the score: an offer expiring within days outranks a permanent program of similar value. Treat community reports that an offer actually works as strong evidence; treat reports of region locks, verification failures, or early closure as important caveats, not as reasons to drop the item.
+
+Use three to five specific topic tags.

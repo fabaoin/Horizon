@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import os
+import re
 import time
 from datetime import datetime, timezone
 from html import unescape
@@ -22,12 +23,46 @@ _POLL_INTERVAL = 3.0
 _MAX_WAIT = 180
 
 
+class _ApifyStartError(RuntimeError):
+    """Actor run could not be started (e.g. token out of credit)."""
+
+
 class TwitterScraper(BaseScraper):
     """Fetch tweets via the Apify altimis/scweet actor."""
 
     def __init__(self, config: TwitterConfig, http_client: httpx.AsyncClient):
         super().__init__(config, http_client)
         self.config = config
+        self._token_cursor = 0
+
+    def _tokens(self) -> List[str]:
+        """All configured Apify tokens, in rotation order.
+
+        The env var named by ``apify_token_env`` may hold several tokens
+        separated by commas, semicolons or newlines; numbered variants
+        (``APIFY_TOKEN_1`` ... ``APIFY_TOKEN_9``) are appended too.
+        The starting point rotates every 2 hours so usage spreads
+        across tokens over the day instead of draining the first one.
+        """
+        raw = os.environ.get(self.config.apify_token_env) or ""
+        tokens = [tok.strip() for tok in re.split(r"[,;\n]", raw) if tok.strip()]
+        for i in range(1, 10):
+            extra = (os.environ.get(f"{self.config.apify_token_env}_{i}") or "").strip()
+            if extra and extra not in tokens:
+                tokens.append(extra)
+        if len(tokens) > 1:
+            slot = int(datetime.now(timezone.utc).timestamp()) // 7200
+            start = slot % len(tokens)
+            tokens = tokens[start:] + tokens[:start]
+        return tokens
+
+    def _next_tokens(self, tokens: List[str]) -> List[str]:
+        """Token order for one actor run; advances the round-robin cursor."""
+        if not tokens:
+            return tokens
+        start = self._token_cursor % len(tokens)
+        self._token_cursor += 1
+        return tokens[start:] + tokens[:start]
 
     async def fetch(self, since: datetime) -> FetchResult:
         result = FetchResult()
@@ -40,8 +75,8 @@ class TwitterScraper(BaseScraper):
             logger.debug("No Twitter users or keywords configured, skipping.")
             return result
 
-        token = os.environ.get(self.config.apify_token_env)
-        if not token:
+        tokens = self._tokens()
+        if not tokens:
             result.fail("credentials", ValueError(f"Missing environment variable: {self.config.apify_token_env}"))
             return result
 
@@ -50,7 +85,7 @@ class TwitterScraper(BaseScraper):
         if users:
             logger.info(f"Fetching Twitter (Apify) for users: {users}")
             await result.collect("profiles", self._collect_from_payload(
-                token,
+                tokens,
                 {
                     "source_mode": "profiles",
                     "profile_urls": users,
@@ -63,7 +98,7 @@ class TwitterScraper(BaseScraper):
         for keyword in keywords:
             logger.info(f"Fetching Twitter (Apify) search for keyword: {keyword}")
             await result.collect(f"search:{keyword}", self._collect_from_payload(
-                token,
+                tokens,
                 {
                     "source_mode": "search",
                     "search_query": keyword,
@@ -79,16 +114,31 @@ class TwitterScraper(BaseScraper):
 
     async def _collect_from_payload(
         self,
-        token: str,
+        tokens: List[str],
         payload: dict,
         since: datetime,
     ) -> List[ContentItem]:
-        run_id, dataset_id = await self._start_run_with_payload(token, payload)
-        if not run_id or not dataset_id:
-            raise RuntimeError("Apify did not return a run and dataset ID")
-        if not await self._wait_for_run(token, run_id):
-            raise RuntimeError("Apify run failed or timed out")
-        raw_items = await self._fetch_dataset(token, dataset_id)
+        last_error: Optional[Exception] = None
+        for index, token in enumerate(self._next_tokens(tokens)):
+            try:
+                run_id, dataset_id = await self._start_run_with_payload(token, payload)
+            except _ApifyStartError as exc:
+                last_error = exc
+                logger.warning(
+                    "Apify token #%d could not start a run, trying next token",
+                    index + 1,
+                )
+                continue
+            if not run_id or not dataset_id:
+                raise RuntimeError("Apify did not return a run and dataset ID")
+            if not await self._wait_for_run(token, run_id):
+                raise RuntimeError("Apify run failed or timed out")
+            raw_items = await self._fetch_dataset(token, dataset_id)
+            break
+        else:
+            raise RuntimeError(
+                f"All {len(tokens)} Apify token(s) failed to start a run"
+            ) from last_error
         items = []
         for raw in raw_items:
             if isinstance(raw, dict) and raw.get("noResults"):
@@ -111,7 +161,7 @@ class TwitterScraper(BaseScraper):
             logger.debug(f"Started Apify run {run_id}, dataset {dataset_id}")
             return run_id, dataset_id
         except Exception as exc:
-            raise RuntimeError("Failed to start Apify run") from exc
+            raise _ApifyStartError("Failed to start Apify run") from exc
 
     async def _start_run(
         self, token: str, users: List[str]
@@ -167,8 +217,8 @@ class TwitterScraper(BaseScraper):
         if not self.config.fetch_reply_text:
             return []
 
-        token = os.environ.get(self.config.apify_token_env)
-        if not token:
+        tokens = self._tokens()
+        if not tokens:
             return []
 
         conversation_id = str(item.metadata.get("conversation_id") or "")
@@ -187,14 +237,19 @@ class TwitterScraper(BaseScraper):
             "max_items": max_items,
         }
 
-        run_id, dataset_id = await self._start_run_with_payload(token, payload)
-        if not run_id or not dataset_id:
+        for token in self._next_tokens(tokens):
+            try:
+                run_id, dataset_id = await self._start_run_with_payload(token, payload)
+            except _ApifyStartError:
+                continue
+            if not run_id or not dataset_id:
+                return []
+            if not await self._wait_for_run(token, run_id):
+                return []
+            rows = await self._fetch_dataset(token, dataset_id)
+            break
+        else:
             return []
-
-        if not await self._wait_for_run(token, run_id):
-            return []
-
-        rows = await self._fetch_dataset(token, dataset_id)
         return self._extract_reply_comments(item, rows, max_replies)
 
     def _extract_reply_comments(self, item: ContentItem, rows: list, max_replies: int) -> List[Comment]:

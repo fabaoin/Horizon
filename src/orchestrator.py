@@ -304,7 +304,14 @@ class HorizonOrchestrator:
                 try:
                     from pathlib import Path
 
-                    post_filename = f"{today}-summary-{lang}.md"
+                    # Include run time (Asia/Shanghai) so runs every 2 hours
+                    # do not overwrite each other on GitHub Pages.
+                    from zoneinfo import ZoneInfo
+
+                    run_time = datetime.now(ZoneInfo("Asia/Shanghai"))
+                    post_filename = (
+                        f"{run_time:%Y-%m-%d-%H%M}-summary-{lang}.md"
+                    )
                     posts_dir = Path("docs/_posts")
                     posts_dir.mkdir(parents=True, exist_ok=True)
 
@@ -314,8 +321,8 @@ class HorizonOrchestrator:
                     front_matter = (
                         "---\n"
                         "layout: default\n"
-                        f"title: \"Horizon Summary: {today} ({lang.upper()})\"\n"
-                        f"date: {today}\n"
+                        f"title: \"Horizon {run_time:%Y-%m-%d %H:%M} ({lang.upper()})\"\n"
+                        f"date: {run_time:%Y-%m-%d %H:%M:%S} +0800\n"
                         f"lang: {lang}\n"
                         "---\n\n"
                     )
