@@ -6,20 +6,20 @@
       "zh"
     ],
     "max_tokens": 8192,
-    "temperature": 0.3,
-    "throttle_sec": 5,
     "models": [
       {
-        "provider": "gemini",
+        "api_key_env": "GOOGLE_API_KEY",
         "model": "gemini-3.5-flash-lite",
-        "api_key_env": "GOOGLE_API_KEY"
+        "provider": "gemini"
       },
       {
-        "provider": "gemini",
+        "api_key_env": "GOOGLE_API_KEY",
         "model": "gemini-3.1-flash-lite",
-        "api_key_env": "GOOGLE_API_KEY"
+        "provider": "gemini"
       }
-    ]
+    ],
+    "temperature": 0.3,
+    "throttle_sec": 5
   },
   "collection": {
     "time_window_hours": 24
@@ -145,6 +145,13 @@
         "name": "Simon Willison",
         "profile": "tech-news",
         "url": "https://simonwillison.net/atom/everything/"
+      },
+      {
+        "category": "ai-deals",
+        "enabled": true,
+        "name": "Linux.do 福利羊毛",
+        "profile": "ai-deals",
+        "url": "https://linux.do/c/welfare/36.rss"
       }
     ],
     "telegram": {
@@ -196,7 +203,56 @@
         "gty198",
         "XiaonanYu278868",
         "RongZhou798456",
-        "LeninUGReal"
+        "LeninUGReal",
+        "0xcryptowizard",
+        "ai_9684xtpa",
+        "AndrewHilaryUS",
+        "Antseed",
+        "BithumbOfficial",
+        "BlockBeatsAsia",
+        "Brave2049",
+        "caifuziyou688",
+        "cfsq143",
+        "CryptoJHK",
+        "fzc8848848",
+        "gaoyy9",
+        "hazenlee",
+        "jackluos3lpo",
+        "Lee_points",
+        "LexmountAI",
+        "LobstarWilde",
+        "lookonchain",
+        "Murphychen888",
+        "ntskorea",
+        "roger73005305",
+        "Seaxing777",
+        "sylvigil",
+        "TechFlowPost",
+        "TheRealPlanC",
+        "tiabitcoin",
+        "TreasureD76",
+        "UnicornBitcoin",
+        "williamlab",
+        "wilsonh01256004",
+        "wublockchain12",
+        "Xiaoniu6161",
+        "xingxingjun8888",
+        "YingeTouzi",
+        "AbeiZero",
+        "0xYAS",
+        "BeartwoHome",
+        "cy666cy666",
+        "JRCallahan520",
+        "ShuaiMilo",
+        "Su6689",
+        "dandinggamalan",
+        "LUMOSNET",
+        "Simon_zhang3",
+        "jiucaicai250131",
+        "NkaNkOMG",
+        "xiax0603",
+        "woowsoho",
+        "openrouter"
       ]
     }
   },
