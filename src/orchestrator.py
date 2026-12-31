@@ -252,6 +252,19 @@ class HorizonOrchestrator:
                     f"→ {len(merged_items)} unique items\n"
                 )
 
+            # 3b. Drop items already published in recent digests (cross-run dedup)
+            fresh_items = deduplication.filter_previously_published(merged_items)
+            if len(fresh_items) < len(merged_items):
+                self.console.print(
+                    f"{self.icons['merge']} Dropped "
+                    f"{len(merged_items) - len(fresh_items)} previously published items "
+                    f"→ {len(fresh_items)} new items\n"
+                )
+            merged_items = fresh_items
+            if not merged_items:
+                self.console.print("[yellow]No new content found. Exiting.[/yellow]")
+                return
+
             # 4. Analyze with AI
             analyzed_items = await self.analyze_items(merged_items)
             self.console.print(

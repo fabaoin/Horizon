@@ -19,6 +19,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
 
+      - name: Checkout previous digests (cross-run dedup)
+        uses: actions/checkout@v6
+        with:
+          ref: gh-pages
+          path: previous-posts
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -39,6 +45,7 @@ jobs:
         env:
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          HORIZON_PREVIOUS_POSTS_DIR: previous-posts/_posts
         run: |
           # 05:17 Shanghai run (21 UTC) covers the 8h overnight gap; others 4h.
           if [ "$(date -u +%H)" = "21" ]; then HOURS=8; else HOURS=4; fi

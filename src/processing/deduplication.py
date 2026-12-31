@@ -1,7 +1,11 @@
 """Cross-source URL matching and merging of AI-identified topic groups."""
 
+import os
+import re
 from collections import defaultdict
 from collections.abc import Callable
+from datetime import date, timedelta
+from pathlib import Path
 from urllib.parse import unquote_plus, urlsplit
 
 from ..models import ContentItem
@@ -180,3 +184,58 @@ def merge_topic_groups(
             dropped.add(dup_idx)
 
     return [item for i, item in enumerate(items) if i not in dropped]
+
+
+_TWEET_ID = re.compile(r"/status/(?:tweet-)?(\d+)")
+_URL_IN_TEXT = re.compile(r"https?://[^\s)\]]+")
+_POST_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})-")
+
+
+def _published_keys_for_url(url: str) -> set[tuple]:
+    keys = {_deduplication_url_key(url)}
+    match = _TWEET_ID.search(url)
+    if match:
+        keys.add(("tweet", match.group(1)))
+    return keys
+
+
+def filter_previously_published(
+    items: list[ContentItem],
+    posts_dir: str | Path | None = None,
+    *,
+    days: int = 3,
+) -> list[ContentItem]:
+    """Drop items whose URL already appeared in recent published digests.
+
+    The posts directory comes from HORIZON_PREVIOUS_POSTS_DIR when not given
+    (the workflow checks out the gh-pages branch there). Without it, items
+    pass through unchanged.
+    """
+    directory = Path(posts_dir or os.environ.get("HORIZON_PREVIOUS_POSTS_DIR", ""))
+    if not directory.is_dir():
+        return items
+    cutoff = date.today() - timedelta(days=days)
+    published: set[tuple] = set()
+    for path in directory.glob("*.md"):
+        match = _POST_DATE.match(path.name)
+        if match:
+            try:
+                post_date = date(int(match[1]), int(match[2]), int(match[3]))
+            except ValueError:
+                continue
+            if post_date < cutoff:
+                continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        for url in _URL_IN_TEXT.findall(text):
+            published.update(_published_keys_for_url(url.rstrip(".,;")))
+    if not published:
+        return items
+    return [
+        item
+        for item in items
+        if item.metadata.get(URL_IS_FALLBACK_KEY)
+        or not (_published_keys_for_url(str(item.url)) & published)
+    ]
