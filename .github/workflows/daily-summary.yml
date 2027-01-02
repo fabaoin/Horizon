@@ -1,13 +1,12 @@
 name: Horizon 5 Runs a Day
 
 on:
-  schedule:
-    # Five runs a day Asia/Shanghai: 05:17, 09:17, 13:17, 17:17, 21:17.
-    # GitHub cron is UTC, hence 21/01/05/09/13 UTC. Minute :17 avoids
-    # top-of-hour schedule congestion/drops.
-    # Includes X via rotating Apify tokens (comma-separated in APIFY_TOKEN).
-    - cron: '17 1,5,9,13,21 * * *'
-  workflow_dispatch:      # Allow manual trigger
+  # Triggered externally by cron-job.org (Asia/Shanghai 05:17, 09:17,
+  # 13:17, 17:17, 21:17) via workflow_dispatch. GitHub's own schedule
+  # proved unreliable for this fork (slots dropped/drifted 2026-12-31
+  # to 2027-01-02), so no schedule: here to avoid double runs.
+  # Includes X via rotating Apify tokens (comma-separated in APIFY_TOKEN).
+  workflow_dispatch:      # External cron + manual trigger
 
 jobs:
   daily-summary:
